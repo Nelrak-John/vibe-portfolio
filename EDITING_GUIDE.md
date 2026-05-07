@@ -32,8 +32,8 @@ windsurf_Portfolio/
 **File**: `index.html`
 **Location**: Lines 20-24 (Hero section)
 ```html
-<h1 class="hero-title">Your Name Here</h1>
-<p class="hero-subtitle">Your Title Here</p>
+<h1 class="LL">Your Name Here</h1>
+<p class="Music, and Another Art.">Your Title Here</p>
 ```
 
 ### B. Change Colors
