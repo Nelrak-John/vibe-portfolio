@@ -2,6 +2,7 @@
 document.addEventListener('DOMContentLoaded', function() {
     const scrollContainer = document.querySelector('.scroll-container');
     const sections = document.querySelectorAll('.section');
+    let currentSection = 0;
     
     // Check if we're on desktop (horizontal scroll)
     function isDesktop() {
@@ -10,7 +11,6 @@ document.addEventListener('DOMContentLoaded', function() {
     
     // Vertical scroll navigation with keyboard and scroll snap
     if (isDesktop()) {
-        let currentSection = 0;
         let isScrolling = false;
         
         function scrollToSection(index) {
@@ -210,58 +210,86 @@ document.addEventListener('DOMContentLoaded', function() {
         item.style.animationDelay = `${index * 0.1}s`;
     });
     
-    // Progress indicator for horizontal scroll
+    // Progress indicator for all screen sizes
     function createProgressIndicator() {
-        if (isDesktop()) {
-            const progressContainer = document.createElement('div');
-            progressContainer.className = 'progress-indicator';
-            progressContainer.style.cssText = `
-                position: fixed;
-                top: 50%;
-                right: 20px;
-                transform: translateY(-50%);
-                z-index: 1000;
-                display: flex;
-                flex-direction: column;
-                gap: 16px;
+        const progressContainer = document.createElement('div');
+        progressContainer.className = 'progress-indicator';
+        progressContainer.style.cssText = `
+            position: fixed;
+            top: 50%;
+            right: 20px;
+            transform: translateY(-50%);
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        `;
+        
+        sections.forEach((section, index) => {
+            const dot = document.createElement('div');
+            dot.className = 'progress-dot';
+            dot.style.cssText = `
+                width: 8px;
+                height: 8px;
+                background: rgba(0, 0, 0, 0.3);
+                cursor: pointer;
+                transition: all 0.3s ease;
+                transform: rotate(45deg);
+                border: 1px solid rgba(255, 255, 255, 0.5);
             `;
             
-            sections.forEach((section, index) => {
-                const dot = document.createElement('div');
-                dot.className = 'progress-dot';
-                dot.style.cssText = `
-                    width: 6.5px;
-                    height: 6.5px;
-                    background: rgba(255, 255, 255, 0.5);
-                    cursor: pointer;
-                    transition: all 0.3s ease;
-                    transform: rotate(45deg);
-                `;
-                
-                dot.addEventListener('click', () => scrollToSection(index));
-                progressContainer.appendChild(dot);
+            dot.addEventListener('click', () => {
+                if (isDesktop()) {
+                    scrollToSection(index);
+                } else {
+                    section.scrollIntoView({ behavior: 'smooth' });
+                }
             });
-            
-            document.body.appendChild(progressContainer);
-            
-            // Update active dot
-            function updateProgressDots() {
-                const dots = document.querySelectorAll('.progress-dot');
-                dots.forEach((dot, index) => {
-                    if (index === currentSection) {
-                        dot.style.background = '#000000';
-                        dot.style.transform = 'rotate(45deg) scale(1.3)';
-                    } else {
-                        dot.style.background = 'rgba(255, 255, 255, 0.5)';
-                        dot.style.transform = 'rotate(45deg) scale(1)';
-                    }
-                });
-            }
-            
-            // Update dots on scroll
-            scrollContainer.addEventListener('scroll', updateProgressDots);
-            updateProgressDots();
+            progressContainer.appendChild(dot);
+        });
+        
+        document.body.appendChild(progressContainer);
+        
+        // Update active dot
+        function updateProgressDots() {
+            const dots = document.querySelectorAll('.progress-dot');
+            dots.forEach((dot, index) => {
+                if (index === currentSection) {
+                    dot.style.background = '#000000';
+                    dot.style.transform = 'rotate(45deg) scale(1.3)';
+                    dot.style.border = '1px solid #ffffff';
+                } else {
+                    dot.style.background = 'rgba(0, 0, 0, 0.3)';
+                    dot.style.transform = 'rotate(45deg) scale(1)';
+                    dot.style.border = '1px solid rgba(255, 255, 255, 0.5)';
+                }
+            });
         }
+    
+    // Intersection Observer for current section detection
+    const sectionObserver = new IntersectionObserver(function(entries) {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                const sectionIndex = Array.from(sections).indexOf(entry.target);
+                if (sectionIndex !== -1) {
+                    currentSection = sectionIndex;
+                    updateProgressDots();
+                }
+            }
+        });
+    }, {
+        threshold: 0.5,
+        root: scrollContainer
+    });
+    
+    // Observe all sections
+    sections.forEach(section => {
+        sectionObserver.observe(section);
+    });
+    
+    // Update dots on scroll as backup
+    scrollContainer.addEventListener('scroll', updateProgressDots);
+    updateProgressDots();
     }
     
     createProgressIndicator();
